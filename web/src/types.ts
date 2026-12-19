@@ -7,6 +7,7 @@ export interface Job {
   skills: string[]
   matchScore: number
   matchReason?: string
+  salary?: string
 }
 
 export interface Scorecard {

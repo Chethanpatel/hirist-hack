@@ -54,7 +54,7 @@ export function JobCards({ compact = false }: { compact?: boolean }) {
               <h3 className="mt-4 font-display text-lg font-semibold leading-snug text-ivory">{job.title}</h3>
               <p className="mt-1 text-sm text-bone/80">{job.company}</p>
               <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-grey">
-                {job.location} · {job.experience}
+                {job.location} · {job.experience}{job.salary ? ` · ${job.salary}` : ''}
               </p>
               <div className="mt-3 h-1 overflow-hidden rounded-full bg-charcoal">
                 <div className="h-full rounded-full transition-all duration-700" style={{ width: `${job.matchScore}%`, background: tone.ring }} />

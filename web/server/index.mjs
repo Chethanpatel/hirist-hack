@@ -145,11 +145,109 @@ const appsAll = db.prepare(`
   ORDER BY a.created_at DESC LIMIT 500
 `)
 
+
+// ---------- hirist MCP proxy (read-only job search) ----------
+// The auth header lives only in web/.env (HIRIST_MCP_AUTH) and never reaches the browser.
+const HIRIST_URL = process.env.HIRIST_MCP_URL ?? 'https://www.hirist.com/hiristTechground/mcp'
+const HIRIST_AUTH = process.env.HIRIST_MCP_AUTH
+let mcpSession = null // { id: string | null }
+
+function parseRpcBody(text, contentType, rpcId) {
+  if (contentType.includes('text/event-stream')) {
+    for (const block of text.split(/\n\n+/)) {
+      const data = block.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('')
+      if (!data) continue
+      try {
+        const msg = JSON.parse(data)
+        if (rpcId === undefined || msg.id === rpcId) return msg
+      } catch { /* skip non-JSON events */ }
+    }
+    throw new HttpError(502, 'hirist returned an empty response')
+  }
+  return JSON.parse(text)
+}
+
+async function mcpPost(payload, sessionId) {
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json, text/event-stream',
+    Authorization: HIRIST_AUTH,
+  }
+  if (sessionId) headers['mcp-session-id'] = sessionId
+  let res
+  try {
+    res = await fetch(HIRIST_URL, { method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(20000) })
+  } catch {
+    throw new HttpError(502, 'could not reach hirist')
+  }
+  if (res.status === 401 || res.status === 403) throw new HttpError(502, 'hirist rejected the token in HIRIST_MCP_AUTH')
+  return res
+}
+
+async function ensureMcpSession() {
+  if (mcpSession) return mcpSession
+  const res = await mcpPost({
+    jsonrpc: '2.0', id: 1, method: 'initialize',
+    params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'hirist-voice', version: '1.0' } },
+  })
+  if (!res.ok) throw new HttpError(502, `hirist initialize failed (${res.status})`)
+  const id = res.headers.get('mcp-session-id')
+  await res.text()
+  const note = await mcpPost({ jsonrpc: '2.0', method: 'notifications/initialized' }, id)
+  await note.text().catch(() => '')
+  mcpSession = { id }
+  return mcpSession
+}
+
+async function callHiristTool(name, args, retry = true) {
+  if (!HIRIST_AUTH) throw new HttpError(503, 'HIRIST_MCP_AUTH is not set in web/.env')
+  const session = await ensureMcpSession()
+  const rpcId = 2
+  const res = await mcpPost({ jsonrpc: '2.0', id: rpcId, method: 'tools/call', params: { name, arguments: args } }, session.id)
+  if (!res.ok) {
+    mcpSession = null // stale session: start a fresh one once
+    if (retry) return callHiristTool(name, args, false)
+    throw new HttpError(502, `hirist tool call failed (${res.status})`)
+  }
+  const text = await res.text()
+  const msg = parseRpcBody(text, res.headers.get('content-type') ?? '', rpcId)
+  if (msg.error) throw new HttpError(502, msg.error.message ?? 'hirist error')
+  const result = msg.result
+  if (result?.isError) throw new HttpError(502, result.content?.[0]?.text ?? 'hirist tool error')
+  const body = result?.structuredContent ?? parseJson(result?.content?.find((c) => c.type === 'text')?.text, null)
+  if (!body) throw new HttpError(502, 'hirist returned no data')
+  return body
+}
+
+function jobSearchArgs(q) {
+  const args = { status: 'active', limit: Math.min(Math.max(Number(q.get('limit')) || 10, 1), 20) }
+  const query = s(q.get('query'), 200)
+  if (query) args.query = query
+  const years = q.get('experience_years')
+  if (years !== null && years !== '' && Number.isFinite(Number(years))) args.experience_years = Math.min(Math.max(Number(years), 0), 50)
+  const city = s(q.get('city'), 80)
+  if (city) args.city = city
+  const sal = q.get('min_salary_lpa')
+  if (sal !== null && sal !== '' && Number.isFinite(Number(sal)) && Number(sal) > 0) args.min_salary_lpa = Number(sal)
+  const mode = q.get('work_mode')
+  if (['Office', 'Remote', 'Hybrid'].includes(mode)) args.work_mode = mode
+  return args
+}
+
 // ---------- routes ----------
 async function route(req, res, parts, url) {
   const [root, resource, id, sub] = parts // api / resource / id / sub
   if (root !== 'api') throw new HttpError(404, 'not found')
   if (resource === 'health') return send(res, 200, { ok: true })
+
+  // Live job search, proxied to the hirist MCP.
+  if (resource === 'jobs' && id === 'search' && req.method === 'GET') {
+    const data = await callHiristTool('search_jobs', jobSearchArgs(url.searchParams))
+    return send(res, 200, { results: Array.isArray(data.results) ? data.results : [] })
+  }
+  if (resource === 'jobs' && id === 'status' && req.method === 'GET') {
+    return send(res, 200, { configured: Boolean(HIRIST_AUTH) })
+  }
 
   // Candidate sessions (interview transcripts + scores)
   if (resource === 'candidates') {

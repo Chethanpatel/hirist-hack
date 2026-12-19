@@ -18,6 +18,7 @@ import { CandidatesView } from './components/CandidatesView'
 import { AdminConsole } from './components/AdminConsole'
 import { MyApplications } from './components/MyApplications'
 import { SignInDialog } from './components/SignInDialog'
+import { JobSearchStatus } from './components/JobSearchStatus'
 
 const VIEWS: View[] = ['interview', 'applications', 'console', 'sessions']
 
@@ -93,6 +94,7 @@ function Shell() {
       <Header view={view} onView={setView} />
       {/* Interview stays mounted so a live session keeps its state while browsing other views. */}
       <div hidden={view !== 'interview'}>
+        <JobSearchStatus />
         <div className="mx-auto flex max-w-7xl justify-end px-6 pt-6">
           <VoiceButton />
         </div>
