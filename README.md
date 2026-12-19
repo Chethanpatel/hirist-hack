@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/hirist-voice-cover-1280.jpg" alt="hirist voice" width="100%" />
+<img src="presentation/2-demo-video/cover.jpg" alt="hirist voice" width="100%" />
 
 # hirist voice
 
@@ -17,7 +17,7 @@ A voice-first screening and matching layer for [hirist](https://www.hirist.com).
 
 Built at **hirist techground** · Bengaluru · December 2026
 
-[Pitch deck](docs/pitch/index.html) · [Deck PDF](docs/pitch/hirist-voice-pitch.pdf) · [Demo video](docs/media/hirist-voice-demo.mp4) · [Architecture](docs/architecture.html)
+[Pitch deck](docs/pitch/index.html) · [Deck PDF](docs/pitch/hirist-voice-pitch.pdf) · [Demo video](presentation/2-demo-video/hirist-voice-demo.mp4) · [Architecture](presentation/3-architecture/architecture.html)
 
 </div>
 
@@ -49,14 +49,14 @@ Replace the résumé with a conversation. You can't AI-write a live conversation
 | **04 · Apply** | One tap sends the application, Fit Score and transcript to hirist. Recruiters rank by evidence, and you watch your status change. |
 
 <p align="center">
-  <img src="docs/media/hirist-voice-demo.gif" alt="hirist voice demo" width="90%" />
+  <img src="presentation/2-demo-video/hirist-voice-demo.gif" alt="hirist voice demo" width="90%" />
 </p>
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/media/jobs.jpg" alt="Shortlist" /><br/><sub><b>Real jobs, match scores</b></sub></td>
-    <td width="33%"><img src="docs/media/screen.jpg" alt="Screen" /><br/><sub><b>Live voice screen</b></sub></td>
-    <td width="33%"><img src="docs/media/score.jpg" alt="Fit Score" /><br/><sub><b>Verified Fit Score</b></sub></td>
+    <td width="33%"><img src="presentation/screenshots/jobs.png" alt="Shortlist" /><br/><sub><b>Real jobs, match scores</b></sub></td>
+    <td width="33%"><img src="presentation/screenshots/screen.png" alt="Screen" /><br/><sub><b>Live voice screen</b></sub></td>
+    <td width="33%"><img src="presentation/screenshots/score.png" alt="Fit Score" /><br/><sub><b>Verified Fit Score</b></sub></td>
   </tr>
 </table>
 
@@ -116,7 +116,7 @@ Three slides in the hirist theme. Open [`docs/pitch/index.html`](docs/pitch/inde
 | Backend | Node 24 `node:http` and `node:sqlite`, no extra dependencies |
 | Deploy | Render Blueprint, one web service and a persistent disk |
 
-More detail in [`docs/architecture.html`](docs/architecture.html).
+More detail in [`presentation/3-architecture/architecture.html`](presentation/3-architecture/architecture.html).
 
 ## Run locally
 
