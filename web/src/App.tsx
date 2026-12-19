@@ -19,6 +19,7 @@ import { AdminConsole } from './components/AdminConsole'
 import { MyApplications } from './components/MyApplications'
 import { SignInDialog } from './components/SignInDialog'
 import { JobSearchStatus } from './components/JobSearchStatus'
+import { AdminGate } from './components/AdminGate'
 
 const VIEWS: View[] = ['interview', 'applications', 'console', 'sessions']
 
@@ -103,8 +104,8 @@ function Shell() {
         <DemoBootstrap />
       </div>
       {view === 'applications' && <MyApplications onSignIn={() => requestSignIn()} />}
-      {view === 'console' && <AdminConsole />}
-      {view === 'sessions' && <CandidatesView />}
+      {view === 'console' && <AdminGate><AdminConsole /></AdminGate>}
+      {view === 'sessions' && <AdminGate><CandidatesView /></AdminGate>}
       <SignInDialog />
     </div>
   )

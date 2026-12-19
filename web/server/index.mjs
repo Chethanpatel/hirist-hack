@@ -2,12 +2,19 @@
 // Run: node server/index.mjs   (listens on :8787, Vite proxies /api here)
 import http from 'node:http'
 import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { timingSafeEqual } from 'node:crypto'
 
+const ROOT = dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.PORT ?? 8787)
-const DB_PATH = process.env.DB_PATH ?? join(dirname(fileURLToPath(import.meta.url)), 'data', 'hirist.db')
+// 0.0.0.0 so a hosting platform can reach it; locally Vite proxies to it anyway.
+const HOST = process.env.HOST ?? '0.0.0.0'
+const DB_PATH = process.env.DB_PATH ?? join(ROOT, 'data', 'hirist.db')
+// Admin Console password. Unset = open (local development only).
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? ''
+const DIST = resolve(ROOT, '..', 'dist')
 mkdirSync(dirname(DB_PATH), { recursive: true })
 
 const db = new DatabaseSync(DB_PATH)
@@ -60,6 +67,49 @@ db.exec(`
 const STATUSES = ['applied', 'shortlisted', 'interview', 'offer', 'rejected']
 const ID_RE = /^[A-Za-z0-9_-]{6,80}$/
 const MAX_BODY = 2 * 1024 * 1024
+
+// ---------- admin guard ----------
+function requireAdmin(req) {
+  if (!ADMIN_PASSWORD) return
+  const given = Buffer.from(String(req.headers['x-admin-password'] ?? ''))
+  const want = Buffer.from(ADMIN_PASSWORD)
+  if (given.length !== want.length || !timingSafeEqual(given, want)) {
+    throw new HttpError(401, 'admin password required')
+  }
+}
+
+// ---------- static UI (production: serves the built app from dist/) ----------
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+}
+
+function serveStatic(req, res, pathname) {
+  if (!existsSync(join(DIST, 'index.html'))) {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' })
+    return res.end('hirist voice API is running. The UI is not built yet: run `npm run build`, or use `npm run dev` locally.')
+  }
+  let decoded
+  try { decoded = decodeURIComponent(pathname) } catch { decoded = '/' }
+  let file = resolve(DIST, '.' + decoded)
+  if (!file.startsWith(DIST + sep) || !existsSync(file) || statSync(file).isDirectory()) {
+    file = join(DIST, 'index.html') // single-page app fallback
+  }
+  const ext = file.slice(file.lastIndexOf('.'))
+  const hashed = file.includes(`${sep}assets${sep}`)
+  res.writeHead(200, {
+    'Content-Type': MIME[ext] ?? 'application/octet-stream',
+    'Cache-Control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache',
+  })
+  res.end(req.method === 'HEAD' ? undefined : readFileSync(file))
+}
 
 // ---------- helpers ----------
 const s = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : null)
@@ -239,6 +289,10 @@ async function route(req, res, parts, url) {
   const [root, resource, id, sub] = parts // api / resource / id / sub
   if (root !== 'api') throw new HttpError(404, 'not found')
   if (resource === 'health') return send(res, 200, { ok: true })
+  if (resource === 'admin' && id === 'check' && req.method === 'GET') {
+    requireAdmin(req)
+    return send(res, 200, { ok: true, protected: Boolean(ADMIN_PASSWORD) })
+  }
 
   // Live job search, proxied to the hirist MCP.
   if (resource === 'jobs' && id === 'search' && req.method === 'GET') {
@@ -251,6 +305,7 @@ async function route(req, res, parts, url) {
 
   // Candidate sessions (interview transcripts + scores)
   if (resource === 'candidates') {
+    if (req.method === 'GET' || req.method === 'DELETE') requireAdmin(req)
     if (!id && req.method === 'GET') return send(res, 200, candList.all().map((r) => ({ ...r, skills: parseJson(r.skills, []) })))
     if (!id || !ID_RE.test(id)) throw new HttpError(400, 'bad id')
     if (req.method === 'GET') {
@@ -317,6 +372,7 @@ async function route(req, res, parts, url) {
 
   // Applications. POST = apply (one per user per job; repeat apply just refreshes fit score).
   if (resource === 'applications') {
+    if (req.method === 'PATCH' || (req.method === 'GET' && !id)) requireAdmin(req)
     if (req.method === 'GET' && !id) {
       const status = url.searchParams.get('status')
       const rows = appsAll.all().map(hydrateApp)
@@ -383,6 +439,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost')
   const parts = url.pathname.split('/').filter(Boolean)
   try {
+    if (parts[0] !== 'api') {
+      if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'method not allowed')
+      return serveStatic(req, res, url.pathname)
+    }
     await route(req, res, parts, url)
   } catch (err) {
     if (err instanceof HttpError) return send(res, err.status, { error: err.message })
@@ -391,4 +451,6 @@ const server = http.createServer(async (req, res) => {
   }
 })
 
-server.listen(PORT, '127.0.0.1', () => console.log(`hirist api on http://127.0.0.1:${PORT}  (db: ${DB_PATH})`))
+server.listen(PORT, HOST, () => {
+  console.log(`hirist voice on http://${HOST}:${PORT}  (db: ${DB_PATH}, ui: ${existsSync(join(DIST, 'index.html')) ? 'dist' : 'not built'}, admin: ${ADMIN_PASSWORD ? 'password set' : 'OPEN (no ADMIN_PASSWORD)'})`)
+})

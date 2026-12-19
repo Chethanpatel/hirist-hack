@@ -1,0 +1,26 @@
+# Render Blueprint: one web service serves the UI and the API.
+# Create it at https://dashboard.render.com/blueprints and point it at this repo/branch.
+services:
+  - type: web
+    name: hirist-voice
+    runtime: node
+    plan: starter            # persistent disks need a paid plan
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"          # node:sqlite needs Node 24
+      - key: VITE_ELEVENLABS_AGENT_ID   # read at build time; the agent ID is not a secret
+        sync: false
+      - key: HIRIST_MCP_AUTH            # hirist token, server-side only
+        sync: false
+      - key: ADMIN_PASSWORD             # protects the hirist Console and Sessions
+        sync: false
+      - key: DB_PATH
+        value: /var/data/hirist.db
+    disk:
+      name: hirist-data
+      mountPath: /var/data
+      sizeGB: 1
