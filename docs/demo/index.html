@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hirist voice demo</title>
+<meta name="claude:search" content="A two-minute demo film of hirist voice, a voice-first job shortlister: a candidate talks to a voice recruiter, picks a live job, answers a short technical screen and gets a Fit Score. The page has a video player with a cover image, clickable chapters and the full narration script. Dark cinematic page with orange accents, like a product launch video page.">
+<link rel="artifact-thumbnail" href="cover.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090c;--ink:#f4f0e8;--mute:#a7a29a;--panel:#111216;--line:#23262d;--or:#fa4716;--ok:#7fd18b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(900px 500px at 80% 0%,rgba(250,71,22,.22),transparent 70%),var(--bg)}
+.brand{display:flex;align-items:center;gap:12px;font:600 20px Sora,sans-serif}
+.brand i{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--or);color:var(--bg);font-style:normal}
+.brand span{color:var(--mute);font-weight:400}
+h1{font:700 clamp(32px,5vw,52px)/1.05 Sora,sans-serif;margin:22px 0 10px}
+h1 em{font-style:normal;color:var(--or)}
+.lead{color:var(--mute);font-size:clamp(16px,1.8vw,19px);max-width:62ch;margin:0}
+.player{margin-top:clamp(20px,3vw,36px);border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 40px 90px -40px rgba(250,71,22,.35)}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;color:var(--mute);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+h2{font:600 24px/1.2 Sora,sans-serif;margin:0 0 16px}
+ol{list-style:none;margin:0;padding:0}
+.ch button{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;text-align:left;min-height:48px;padding:10px 14px;margin:0 0 6px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 16px Inter,sans-serif;cursor:pointer}
+.ch button:hover{border-color:#3a3e48}
+.ch button.on{border-color:var(--or);background:rgba(250,71,22,.1)}
+.ch button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.ch time{font:500 14px ui-monospace,Menlo,monospace;color:var(--or)}
+.script p{margin:0 0 12px;color:#dcd6cc}
+.script b{display:inline-block;min-width:92px;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.script b.a{color:var(--or)}.script b.c{color:var(--ok)}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.dl a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500}
+.dl a.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cover{margin-top:22px}
+.cover img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block}
+.small{color:var(--mute);font-size:14px;margin-top:8px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="brand"><i>h</i>hirist <span>voice</span></div>
+    <h1>Skip the PDF. <em>Say what you want.</em></h1>
+    <p class="lead">A two-minute demo: Asha tells a voice recruiter what she wants, picks a live job by number, answers a short technical screen, and gets her Fit Score.</p>
+    <div class="player"><video id="v" controls playsinline preload="metadata" poster="cover.jpg" src="hirist-voice-demo.mp4"></video></div>
+    <div class="meta"><span>2:01 · 1080p · with narration and music</span><span>Shown with sample data from the app’s demo mode</span></div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Chapters</h2>
+      <ol class="ch" id="ch"></ol>
+      <div class="dl"><a class="p" href="hirist-voice-demo.mp4">Open the video file</a><a href="cover.png">Open the cover image</a></div>
+      <div class="cover"><img src="cover.jpg" alt="Cover image: Skip the PDF. Say what you want. Beside it, a job card with an 84 match and a scorecard showing 79 out of 100, marked Verified, skip the PDF."><p class="small">Cover image, 1920 × 1080.</p></div>
+    </div>
+    <div>
+      <h2>Script</h2>
+      <div class="script" id="sc"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">hirist voice was built in one day at hirist techground, Bengaluru, on an ElevenLabs voice agent and the hirist MCP server. The narration in this film uses computer voices.</div></footer>
+
+<script>
+{
+const CH=[[0,'Why hiring needs a new front door'],[10.8,'Meet hirist voice'],[17.1,'Tap Start voice'],[22.8,'Say what you want'],[42.0,'Five live matches'],[50.8,'Pick one by number'],[66.1,'The live technical screen'],[83.3,'Scored as you go'],[93.4,'Your Fit Score'],[106.6,'What recruiters see'],[113.7,'Say your role, get your score']];
+const SC=[['N','Tech has rebuilt how we bank, shop, travel and eat. But getting hired still means a PDF, a job portal, and a lot of waiting.'],['N','This is hirist voice. Skip the PDF. Just say what you want.'],['N','Open it, tap Start voice, and talk. No sign-up. No forms.'],['A','Hi! I’m your hirist recruiter. What role are you after?'],['C','I’m a data scientist with five years of experience. Python, classical ML, and recommendation systems. Product companies, in Bengaluru.'],['N','As you speak, it builds your profile. Then it searches live jobs on hirist, and puts the top five on screen, ranked by how well they match you.'],['A','Which one should we go for?'],['C','Let’s do number two.'],['A','Great pick. Data Scientist, Personalization, at Lumen Commerce. They want Python, collaborative filtering, A/B testing, and Spark.'],['N','Now it interviews you, out loud, on the skills that job needs.'],['A','Tell me about a recommender you built recently, end to end.'],['C','I owned the home feed recommender. We moved from popularity ranking to a two-tower model, and proved the lift with an A/B test.'],['N','A project question, then a short technical drill. Every answer is scored as you go. At the end, you get your hirist Fit Score. Seventy-nine out of a hundred, with your strengths, your gaps, and a clear verdict. Verified. Skip the PDF.'],['N','Recruiters see every candidate, with their scores and the full conversation, in one place.'],['N','hirist voice. Say your role. Get your score.']];
+const W={N:['Narrator',''],A:['Recruiter','a'],C:['Asha','c']};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const v=document.getElementById('v'),ch=document.getElementById('ch');
+ch.innerHTML=CH.map((c,i)=>`<li><button type="button" data-i="${i}"><time>${fmt(c[0])}</time><span>${c[1]}</span></button></li>`).join('');
+document.getElementById('sc').innerHTML=SC.map(s=>`<p><b class="${W[s[0]][1]}">${W[s[0]][0]}</b> ${s[1]}</p>`).join('');
+const btns=[...ch.querySelectorAll('button')];
+ch.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;v.currentTime=CH[+b.dataset.i][0]+.05;v.play().catch(()=>{});});
+v.addEventListener('timeupdate',()=>{let k=0;CH.forEach((c,i)=>{if(v.currentTime>=c[0])k=i});btns.forEach((b,i)=>b.classList.toggle('on',i===k));});
+addEventListener('claude:export',e=>e.detail.setRows('#ch',CH.map(c=>({Time:fmt(c[0]),Chapter:c[1]}))));
+}
+</script>
+</body>
+</html>
