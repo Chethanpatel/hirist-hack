@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "@fontsource/sora/400.css";
+@import "@fontsource/sora/600.css";
+@import "@fontsource/sora/700.css";
+@import "@fontsource/geist/400.css";
+@import "@fontsource/geist/500.css";
+@import "@fontsource/geist/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/* Design tokens lifted from hirist.com/hiristTechground */
+@theme {
+  --color-void: #07090c;
+  --color-ink: #0c0d10;
+  --color-ink-2: #111216;
+  --color-charcoal: #1d1f25;
+  --color-charcoal-2: #262931;
+  --color-line: #23262d;
+  --color-line-2: #31353e;
+  --color-steel: #5d626d;
+  --color-grey: #9196a1;
+  --color-bone: #efeae1;
+  --color-ivory: #f4f0e8;
+  --color-orange: #fa4716;
+  --color-orange-hot: #ff6a33;
+  --color-orange-deep: #b8360d;
+  --color-ok: #7fd18b;
+  --color-danger: #ff7a6e;
+
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-ping-slow: ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes ping-slow {
+    0% { transform: scale(1); opacity: 0.55; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+}
+
+:root { color-scheme: dark; }
+
+html, body, #root { min-height: 100%; }
+
+body {
+  @apply bg-void font-sans text-bone antialiased;
+  background-image:
+    radial-gradient(1100px 500px at 85% -10%, rgb(250 71 22 / 0.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(250 71 22 / 0.05), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Subtle engineering grid, like the hirist hero */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+.eyebrow { @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-grey; }
+
+.panel { @apply rounded-2xl border border-line bg-ink/80 backdrop-blur-sm; }
+
+.scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--color-line-2) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
