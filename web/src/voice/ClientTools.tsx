@@ -1,12 +1,14 @@
 import { useConversationClientTool } from '@elevenlabs/react'
 import { findJob, useAppState } from '../state/AppState'
 import { profileClarity } from '../lib/scoring'
+import { rankJobs, searchHirist } from '../lib/jobs'
 import { normalizeJobs, normalizeProfile, normalizeScorecard, normalizeStepScore } from './normalize'
 
 type Args = Record<string, unknown>
 // Tool names must match the client tools configured on the ElevenLabs agent.
 type Tools = {
   saveCandidateProfile: (p: Args) => string
+  searchJobs: (p: Args) => Promise<string>
   showJobs: (p: Args) => string
   selectJob: (p: Args) => string
   recordScore: (p: Args) => string
@@ -24,6 +26,37 @@ export function ClientToolsBridge() {
     const clarity = profileClarity({ ...state.profile, ...profile })
     sys(`Profile saved · clarity ${clarity}/100`)
     return `Profile saved. Clarity score ${clarity}/100.`
+  })
+
+  // The only source of jobs: a real hirist search. Results are ranked, shown on screen,
+  // and summarised back to the agent so it can speak about what is actually there.
+  useConversationClientTool<Tools, 'searchJobs'>('searchJobs', async (p) => {
+    const num = (v: unknown) => (v === '' || v == null || !Number.isFinite(Number(v)) ? undefined : Number(v))
+    const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
+    const q = {
+      query: text(p?.query),
+      experienceYears: num(p?.experienceYears),
+      city: text(p?.city),
+      minSalaryLpa: num(p?.minSalaryLpa),
+      workMode: text(p?.workMode),
+    }
+    sys(`Searching hirist · ${[q.query, q.experienceYears != null && `${q.experienceYears} yrs`, q.city].filter(Boolean).join(' · ') || 'all jobs'}`)
+    try {
+      const raw = await searchHirist(q)
+      const jobs = rankJobs(raw, state.profile, q)
+      if (jobs.length === 0) {
+        sys('No hirist jobs matched')
+        return 'No jobs matched. Retry once with a broader query: only the role title, and drop the city and salary filters.'
+      }
+      dispatch({ type: 'showJobs', jobs })
+      sys(`Shortlisted ${jobs.length} live hirist jobs · best match ${jobs[0].matchScore}%`)
+      const lines = jobs.map((j, i) => `${i + 1}. ${j.title} at ${j.company}, ${j.location}, ${j.experience}${j.salary ? `, ${j.salary}` : ''}, match ${j.matchScore}`)
+      return `Showing ${jobs.length} real hirist jobs on screen:\n${lines.join('\n')}\nAsk which number they want. Only mention jobs from this list.`
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'unknown error'
+      sys(`Job search failed · ${msg}`)
+      return `The job search failed (${msg}). Apologize in one short sentence and retry once. Never invent jobs.`
+    }
   })
 
   useConversationClientTool<Tools, 'showJobs'>('showJobs', (p) => {

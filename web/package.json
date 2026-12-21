@@ -4,12 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node server/index.mjs & vite",
+    "dev": "node --env-file-if-exists=.env server/index.mjs & vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "dev:web": "vite",
-    "api": "node server/index.mjs"
+    "api": "node --env-file-if-exists=.env server/index.mjs",
+    "start": "node --env-file-if-exists=.env server/index.mjs"
   },
   "dependencies": {
     "@elevenlabs/react": "^1.26.6",
@@ -29,5 +30,8 @@
     "oxlint": "^1.97.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.3"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

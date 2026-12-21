@@ -1,5 +1,6 @@
 import { useAppState, useSelectedJob } from '../state/AppState'
 import { scoreTone } from '../lib/scoring'
+import { ApplyButton } from './ApplyButton'
 
 function Ring({ score }: { score: number }) {
   const r = 70
@@ -57,6 +58,22 @@ export function ScorecardView() {
           </div>
         </div>
       </div>
+      {job && (
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange/30 bg-orange/5 p-5">
+          <div>
+            <p className="font-display text-lg font-semibold text-ivory">Send this scorecard with your application</p>
+            <p className="text-sm text-grey">The hirist team sees your fit score and every step score.</p>
+          </div>
+          <ApplyButton
+            job={job}
+            fitScore={card.score}
+            stepScores={state.stepScores}
+            verdict={card.verdict}
+            sessionId={state.sessionId}
+            label="Apply with my Fit Score"
+          />
+        </div>
+      )}
       {state.stepScores.length > 0 && (
         <div className="mt-8 grid grid-cols-2 gap-3 border-t border-line pt-6 md:grid-cols-4">
           {state.stepScores.map((s) => (

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ConversationProvider } from '@elevenlabs/react'
 import { AppStateProvider, useAppState } from './state/AppState'
+import { UserProvider, useUser } from './state/UserContext'
 import { ClientToolsBridge } from './voice/ClientTools'
 import { SessionBridge } from './voice/SessionBridge'
 import { SyncProvider } from './voice/SyncBridge'
 import { Header, VoiceButton, type View } from './components/Header'
-import { CandidatesView } from './components/CandidatesView'
 import { Hero, IdlePrompt } from './components/Hero'
 import { StepRail } from './components/StepRail'
 import { JobCards } from './components/JobCards'
@@ -14,6 +14,28 @@ import { ScorecardView } from './components/ScorecardView'
 import { TranscriptLog } from './components/TranscriptLog'
 import { DemoPanel, DemoBootstrap } from './components/DemoPanel'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { CandidatesView } from './components/CandidatesView'
+import { AdminConsole } from './components/AdminConsole'
+import { MyApplications } from './components/MyApplications'
+import { SignInDialog } from './components/SignInDialog'
+import { JobSearchStatus } from './components/JobSearchStatus'
+import { AdminGate } from './components/AdminGate'
+
+const VIEWS: View[] = ['interview', 'applications', 'console', 'sessions']
+
+function useView(): [View, (v: View) => void] {
+  const read = (): View => {
+    const h = location.hash.replace('#', '') as View
+    return VIEWS.includes(h) ? h : 'interview'
+  }
+  const [view, setView] = useState<View>(read)
+  useEffect(() => {
+    const on = () => setView(read())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  return [view, (v) => { location.hash = v === 'interview' ? '' : v }]
+}
 
 function Stage() {
   const { state } = useAppState()
@@ -64,39 +86,43 @@ function Stage() {
   )
 }
 
-function useView(): [View, (v: View) => void] {
-  const read = (): View => (location.hash === '#candidates' ? 'candidates' : 'interview')
-  const [view, setView] = useState<View>(read)
-  useEffect(() => {
-    const on = () => setView(read())
-    window.addEventListener('hashchange', on)
-    return () => window.removeEventListener('hashchange', on)
-  }, [])
-  return [view, (v) => { location.hash = v === 'candidates' ? 'candidates' : '' }]
+/** Everything that reads user or view state lives below the providers. */
+function Shell() {
+  const [view, setView] = useView()
+  const { requestSignIn } = useUser()
+  return (
+    <div className="min-h-screen">
+      <Header view={view} onView={setView} />
+      {/* Interview stays mounted so a live session keeps its state while browsing other views. */}
+      <div hidden={view !== 'interview'}>
+        <JobSearchStatus />
+        <div className="mx-auto flex max-w-7xl justify-end px-6 pt-6">
+          <VoiceButton />
+        </div>
+        <Stage />
+        <DemoPanel />
+        <DemoBootstrap />
+      </div>
+      {view === 'applications' && <MyApplications onSignIn={() => requestSignIn()} />}
+      {view === 'console' && <AdminGate><AdminConsole /></AdminGate>}
+      {view === 'sessions' && <AdminGate><CandidatesView /></AdminGate>}
+      <SignInDialog />
+    </div>
+  )
 }
 
 export default function App() {
-  const [view, setView] = useView()
   return (
     <ErrorBoundary>
       <ConversationProvider>
         <AppStateProvider>
-          <SessionBridge />
-          <ClientToolsBridge />
-          <SyncProvider>
-            <div className="min-h-screen">
-              <Header view={view} onView={setView} />
-              {/* Interview stays mounted so a live session keeps its state while browsing candidates. */}
-              <div hidden={view !== 'interview'}>
-                <div className="mx-auto flex max-w-7xl justify-end px-6 pt-6">
-                  <VoiceButton />
-                </div>
-                <Stage />
-              </div>
-              {view === 'candidates' && <CandidatesView />}
-              <DemoPanel /><DemoBootstrap />
-            </div>
-          </SyncProvider>
+          <UserProvider>
+            <SessionBridge />
+            <ClientToolsBridge />
+            <SyncProvider>
+              <Shell />
+            </SyncProvider>
+          </UserProvider>
         </AppStateProvider>
       </ConversationProvider>
     </ErrorBoundary>

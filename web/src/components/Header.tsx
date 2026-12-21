@@ -1,12 +1,15 @@
 import { useSyncStatus } from '../voice/SyncBridge'
 import { useVoiceSession } from '../voice/useVoiceSession'
+import { useUser } from '../state/UserContext'
 
 const NAV: Array<{ label: string; view: View }> = [
   { label: 'Interview', view: 'interview' },
-  { label: 'Candidates', view: 'candidates' },
+  { label: 'My applications', view: 'applications' },
+  { label: 'Console', view: 'console' },
+  { label: 'Sessions', view: 'sessions' },
 ]
 
-export type View = 'interview' | 'candidates'
+export type View = 'interview' | 'applications' | 'console' | 'sessions'
 
 function Wordmark() {
   return (
@@ -19,6 +22,7 @@ function Wordmark() {
 
 export function Header({ view, onView }: { view: View; onView: (v: View) => void }) {
   const sync = useSyncStatus()
+  const { user, requestSignIn } = useUser()
   const syncLabel = { idle: 'Ready', saving: 'Saving…', saved: 'Saved to hirist DB', offline: 'API offline' }[sync]
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-void/70 backdrop-blur-md">
@@ -31,7 +35,7 @@ export function Header({ view, onView }: { view: View; onView: (v: View) => void
                 key={n.view}
                 onClick={() => onView(n.view)}
                 aria-current={view === n.view ? 'page' : undefined}
-                className={`rounded-md px-3 py-1.5 text-sm transition ${view === n.view ? 'bg-charcoal text-ivory' : 'text-grey hover:text-ivory'}`}
+                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition ${view === n.view ? 'bg-charcoal text-ivory' : 'text-grey hover:text-ivory'}`}
               >
                 {n.label}
               </button>
@@ -39,6 +43,15 @@ export function Header({ view, onView }: { view: View; onView: (v: View) => void
           </nav>
         </div>
         <div className="flex items-center gap-3">
+          {user ? (
+            <button onClick={() => onView('applications')} className="hidden rounded-full border border-line-2 px-3 py-1.5 text-sm text-ivory hover:bg-charcoal sm:inline">
+              {user.name.split(' ')[0]}
+            </button>
+          ) : (
+            <button onClick={() => requestSignIn()} className="hidden rounded-full border border-orange/50 px-3 py-1.5 text-sm font-medium text-orange-hot hover:bg-orange/10 sm:inline">
+              Sign in
+            </button>
+          )}
           <span className="hidden font-mono text-[11px] uppercase tracking-widest text-grey sm:inline">{syncLabel}</span>
           <span className="inline-flex items-center gap-2 rounded-full border border-line-2 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-ivory">
             <span className="relative flex h-2 w-2">

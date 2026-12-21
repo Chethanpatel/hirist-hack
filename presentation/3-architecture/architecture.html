@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hirist-hack architecture</title>
+<meta name="claude:search" content="An architecture overview of a voice-first job shortlister with live job search and applications: a diagram of how an ElevenLabs voice agent, a React browser app, a Node and SQLite API and the hirist MCP server fit together. It lists the candidate flow, the six client tools, the features and the API routes. Styled like an engineering datasheet with a blue title strip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b0f,#e9ecf8);--mute:light-dark(#4a4f63,#a3a9c2);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f2,#28304f);--blue:#1240e0;--acc:light-dark(#1240e0,#7d9bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--blue);color:#fff;padding-block:22px}
+header p{margin:0;font-size:14px;opacity:.85}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px);margin-top:6px}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:18px}
+h3{font-size:18px;margin-bottom:6px}
+.lead{font-size:clamp(17px,2vw,20px);max-width:62ch;margin:14px 0 0}
+nav{display:flex;gap:18px;margin-top:18px;font-size:14px}
+nav a{color:#fff;flex:none}
+.scroll{overflow-x:auto}
+figure{margin:0;background:var(--zone);border:1px solid var(--line);padding:clamp(12px,2vw,24px)}
+figure svg{display:block;width:100%;height:auto;max-width:100%}
+figcaption{margin-top:12px;color:var(--mute);font-size:15px;max-width:80ch}
+section+section{border-top:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0;border:1px solid var(--line)}
+.steps div{padding:18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:-1px -1px 0 0}
+.steps b{display:block;font-family:"Space Grotesk",sans-serif;font-size:28px;color:var(--acc);line-height:1}
+.steps p{margin:8px 0 0;font-size:15px;color:var(--mute)}
+.steps h3{margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td:first-child{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--acc);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.grid div{background:var(--bg);padding:18px}
+.grid p{margin:0;color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px}
+pre{background:var(--zone);border:1px solid var(--line);padding:16px;margin:0;font:14px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;margin-bottom:10px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{color:var(--mute);font-size:15px;margin-top:14px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-family:Inter,sans-serif}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <p>Voice-first job shortlister · built at hirist techground</p>
+    <h1>hirist-hack architecture</h1>
+    <p class="lead" style="opacity:1">The voice agent drives the screen through six client tools. When it needs jobs, the browser asks the app’s own API, which calls the hirist MCP server with a token that never leaves the server, then ranks the real results. Candidates sign in with an email, apply in one tap, and recruiters move applications through a status pipeline in the console.</p>
+    <nav class="scroll"><a href="#flow">Flow</a><a href="#tools">Client tools</a><a href="#features">Features</a><a href="#api">API</a><a href="#run">Run it</a></nav>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 1000 580" role="img" aria-label="The ElevenLabs agent talks to the browser over WebRTC and calls six client tools. The searchJobs tool asks the local Node API, which calls the hirist MCP server. The browser saves sessions, profiles and applications to the Node API, which stores them in SQLite." style="min-width:680px;color:inherit">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+          <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker>
+        </defs>
+        <g font-family="Inter,sans-serif" font-size="12" fill="currentColor">
+          <rect x="20" y="20" width="580" height="120" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+          <text x="34" y="40" font-weight="600" font-size="13">ElevenLabs cloud</text>
+          <rect x="640" y="20" width="300" height="120" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+          <text x="654" y="40" font-weight="600" font-size="13">hirist</text>
+          <rect x="20" y="190" width="920" height="230" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+          <text x="34" y="210" font-weight="600" font-size="13">Browser · React 19 + Vite + Tailwind</text>
+          <rect x="20" y="450" width="920" height="110" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+          <text x="34" y="470" font-weight="600" font-size="13">Local server · web/server</text>
+
+          <rect x="60" y="56" width="500" height="64" fill="var(--bg)" stroke="currentColor"/>
+          <text x="310" y="84" text-anchor="middle" font-weight="600" font-size="14">Conversational agent</text>
+          <text x="310" y="104" text-anchor="middle" fill="var(--mute)">voice · LLM · interview prompt · scoring</text>
+          <rect x="680" y="56" width="240" height="64" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/>
+          <text x="800" y="84" text-anchor="middle" font-weight="600" font-size="14">hirist MCP server</text>
+          <text x="800" y="104" text-anchor="middle" fill="var(--mute)">search_jobs · live openings</text>
+
+          <line x1="110" y1="120" x2="110" y2="238" stroke="currentColor" marker-start="url(#ar)" marker-end="url(#ar)"/>
+          <text x="117" y="168">audio</text><text x="117" y="182">WebRTC</text>
+          <line x1="275" y1="120" x2="275" y2="238" stroke="currentColor" marker-end="url(#ar)"/>
+          <text x="282" y="168">messages</text>
+          <line x1="455" y1="120" x2="455" y2="238" stroke="var(--acc)" stroke-width="2" marker-end="url(#arb)"/>
+          <text x="463" y="168" fill="var(--acc)" font-weight="600">client tool calls</text>
+          <text x="463" y="182" fill="var(--acc)">(6 tools)</text>
+
+          <rect x="40" y="240" width="140" height="56" fill="var(--bg)" stroke="currentColor"/>
+          <text x="110" y="264" text-anchor="middle" font-weight="600">useVoiceSession</text>
+          <text x="110" y="282" text-anchor="middle" fill="var(--mute)">mic · speaking state</text>
+          <rect x="200" y="240" width="150" height="56" fill="var(--bg)" stroke="currentColor"/>
+          <text x="275" y="264" text-anchor="middle" font-weight="600">SessionBridge</text>
+          <text x="275" y="282" text-anchor="middle" fill="var(--mute)">messages → log</text>
+          <rect x="370" y="240" width="170" height="56" fill="var(--zone)" stroke="var(--acc)" stroke-width="2"/>
+          <text x="455" y="264" text-anchor="middle" font-weight="600">ClientToolsBridge</text>
+          <text x="455" y="282" text-anchor="middle" fill="var(--mute)">tool → reducer action</text>
+          <rect x="560" y="240" width="150" height="56" fill="var(--zone)" stroke="var(--acc)" stroke-width="2"/>
+          <text x="635" y="264" text-anchor="middle" font-weight="600">lib/jobs.ts</text>
+          <text x="635" y="282" text-anchor="middle" fill="var(--mute)">rank real jobs</text>
+          <rect x="730" y="240" width="190" height="56" fill="var(--bg)" stroke="currentColor"/>
+          <text x="825" y="264" text-anchor="middle" font-weight="600">AppState</text>
+          <text x="825" y="282" text-anchor="middle" fill="var(--mute)">reducer · phases</text>
+          <line x1="540" y1="268" x2="558" y2="268" stroke="var(--acc)" stroke-width="2" marker-end="url(#arb)"/>
+          <line x1="710" y1="268" x2="728" y2="268" stroke="currentColor" marker-end="url(#ar)"/>
+
+          <rect x="40" y="340" width="140" height="56" fill="var(--bg)" stroke="currentColor"/>
+          <text x="110" y="364" text-anchor="middle" font-weight="600">UserContext</text>
+          <text x="110" y="382" text-anchor="middle" fill="var(--mute)">profile · applications</text>
+          <rect x="370" y="340" width="250" height="56" fill="var(--bg)" stroke="currentColor"/>
+          <text x="495" y="364" text-anchor="middle" font-weight="600">UI</text>
+          <text x="495" y="382" text-anchor="middle" fill="var(--mute)">cards · Apply · screen · scorecard · console</text>
+          <rect x="730" y="340" width="190" height="56" fill="var(--bg)" stroke="currentColor"/>
+          <text x="825" y="364" text-anchor="middle" font-weight="600">SyncProvider</text>
+          <text x="825" y="382" text-anchor="middle" fill="var(--mute)">save session after 600 ms</text>
+          <path d="M275 296V354H368" fill="none" stroke="currentColor" marker-end="url(#ar)"/>
+          <text x="282" y="346">transcript</text>
+          <line x1="760" y1="296" x2="622" y2="352" stroke="currentColor" marker-end="url(#ar)"/>
+          <text x="700" y="318">renders</text>
+          <line x1="825" y1="296" x2="825" y2="338" stroke="currentColor" marker-end="url(#ar)"/>
+          <line x1="368" y1="384" x2="182" y2="384" stroke="currentColor" marker-end="url(#ar)"/>
+          <text x="196" y="378">Apply</text>
+
+          <rect x="200" y="488" width="260" height="56" fill="var(--bg)" stroke="currentColor"/>
+          <text x="330" y="512" text-anchor="middle" font-weight="600">SQLite · hirist.db</text>
+          <text x="330" y="530" text-anchor="middle" fill="var(--mute)">candidates · users · applications</text>
+          <rect x="560" y="488" width="360" height="56" fill="var(--bg)" stroke="currentColor"/>
+          <text x="740" y="512" text-anchor="middle" font-weight="600">Node API :8787</text>
+          <text x="740" y="530" text-anchor="middle" fill="var(--mute)">/api/jobs · candidates · users · applications</text>
+
+          <line x1="670" y1="296" x2="670" y2="486" stroke="var(--acc)" stroke-width="2" marker-end="url(#arb)"/>
+          <text x="676" y="440" fill="var(--acc)" font-weight="600">GET search</text>
+          <path d="M920 516H965V88H922" fill="none" stroke="var(--acc)" stroke-width="2" marker-end="url(#arb)"/>
+          <text x="958" y="160" text-anchor="end" fill="var(--acc)" font-weight="600">search_jobs</text>
+          <text x="958" y="176" text-anchor="end" fill="var(--acc)">token in web/.env</text>
+          <line x1="825" y1="396" x2="825" y2="486" stroke="currentColor" marker-end="url(#ar)"/>
+          <text x="832" y="440">PUT session</text>
+          <path d="M110 396V436H600V486" fill="none" stroke="currentColor" marker-end="url(#ar)"/>
+          <text x="118" y="412">sign in · apply · my applications · console</text>
+          <line x1="560" y1="516" x2="462" y2="516" stroke="currentColor" marker-end="url(#ar)"/>
+          <text x="511" y="508" text-anchor="middle">read · write</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>The highlighted path is how jobs reach the screen: the agent calls <code>searchJobs</code>, the browser asks the local API, the API calls hirist’s <code>search_jobs</code> with the server-side token, and <code>lib/jobs.ts</code> ranks the real results before five are shown. The agent is told to mention only jobs from that list, so it never invents one. Everything else (sessions, profiles, applications, status changes) goes through the same API to SQLite.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="flow">
+  <div class="wrap">
+    <h2>From voice to application</h2>
+    <div class="steps" id="steps"></div>
+    <p class="note">The interview runs through four phases in one reducer: idle → jobs → screen → scorecard. Applications live apart from sessions, so a candidate can apply before or after the screen.</p>
+  </div>
+</section>
+
+<section class="band" id="tools">
+  <div class="wrap">
+    <h2>Six client tools connect the agent to the screen</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Tool</th><th>Agent sends</th><th>Screen does</th><th>Agent hears back</th></tr></thead>
+        <tbody id="tbl"></tbody>
+      </table>
+    </div>
+    <p class="note">Names must match the client tools configured on the ElevenLabs agent. Arguments are treated as untrusted: JSON strings are parsed, “A, B, C” skill strings are split, scores are clamped to 0–100, and missing fields get defaults.</p>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <h2>What it does</h2>
+    <div class="grid" id="feat"></div>
+  </div>
+</section>
+
+<section class="band" id="api">
+  <div class="wrap two">
+    <div>
+      <h2>One small API for jobs, people and applications</h2>
+      <p style="margin-top:0">Built on <code>node:http</code> and <code>node:sqlite</code> with no extra packages. Vite proxies <code>/api</code> to port 8787. It keeps one MCP session open to hirist and starts a new one if it goes stale.</p>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>Route</th><th>Does</th></tr></thead>
+          <tbody id="routes"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Stack</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Layer</th><th>Choice</th></tr></thead>
+          <tbody id="stackt"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="run">
+  <div class="wrap">
+    <h2>Run it locally</h2>
+    <button id="cp" type="button">Copy commands</button>
+    <pre id="cmd">cd web
+npm install
+cp .env.example .env   # set VITE_ELEVENLABS_AGENT_ID and HIRIST_MCP_AUTH
+npm run dev            # API on :8787, app on :5173</pre>
+    <p class="note"><code>localhost:5173</code> is the interview, <code>#applications</code> the candidate’s applications, <code>#console</code> the recruiter console and <code>#sessions</code> every voice session. <code>?demo=jobs|screen|score</code> previews a state without voice.</p>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Summarised from the hirist-hack repository, branch feature/applications (web/src, web/server).</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const steps=[
+ ['Say what you want','“Data Scientist, 5 years, Python, recommendation systems.” The agent saves a profile.'],
+ ['See 5 real jobs','The agent calls searchJobs; the API asks hirist, and the five best real matches appear.'],
+ ['Pick one','Say “number 2” or tap the card, and the live screen starts.'],
+ ['Answer the screen','A project question and a short drill, each scored.'],
+ ['Apply with your score','Apply in one tap, from a card or from the scorecard with the Fit Score attached.'],
+ ['Track it','My applications shows status as the hirist team moves it.']
+];
+document.getElementById('steps').innerHTML=steps.map((s,i)=>`<div><b>${i+1}</b><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join('');
+
+const tools=[
+ ['saveCandidateProfile','name, role, experience, city, companyType, skills','Stores the profile; logs its clarity score','“Profile saved. Clarity score N/100.”'],
+ ['searchJobs','query, experienceYears, city, minSalaryLpa, workMode','Searches hirist through the local API, ranks the results, shows the top 5','The five real jobs, numbered, and “only mention jobs from this list”'],
+ ['showJobs','up to 5 jobs (kept for compatibility)','Shows job cards from the agent’s own list','“Showing N jobs.”'],
+ ['selectJob','jobId, or the card number','Highlights the job and switches to the live screen','The title, company and core skills'],
+ ['recordScore','stage (project, q1–q3), question, score, feedback','Fills the score for that stage','“Score recorded.”'],
+ ['showScorecard','score, verdict, strengths, gaps','Shows the Fit Score screen with “Apply with my Fit Score”','“Scorecard displayed.”']
+];
+document.getElementById('tbl').innerHTML=tools.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+const feat=[
+ ['Live hirist jobs','Every job on screen comes from hirist’s search at that moment. If nothing matches, the agent retries with a broader query instead of inventing one.'],
+ ['Honest ranking','lib/jobs.ts scores each real job on title, skills, years of experience, city and salary, spread out so the best match stands out.'],
+ ['Voice session','Connects over WebRTC, checks the microphone first, and shows whether the interviewer is speaking or listening.'],
+ ['Tap fallback','Tapping a card selects it straight away and tells the agent, so a loud room can’t stall the demo.'],
+ ['Live technical screen','A project question and a short drill, each answer scored as it happens.'],
+ ['Fit Score','A 0–100 scorecard with verdict, strengths and gaps, marked “Verified — Skip the PDF”.'],
+ ['Candidate profile','Name and email only, no password. The profile is remembered on this device.'],
+ ['One-tap Apply','Apply from any job card, or from the scorecard with the Fit Score and every step score attached.'],
+ ['My applications','Each application with match, Fit Score, step scores and a live status from the hirist team.'],
+ ['hirist console','Every application in one table, filtered by status. Changing a status reaches the candidate straight away.'],
+ ['Sessions','Every voice session with its scores and full transcript, linked to the signed-in candidate.'],
+ ['Demo controls','A hidden panel and ?demo= URLs step through every interview state without voice minutes.']
+];
+document.getElementById('feat').innerHTML=feat.map(f=>`<div><h3>${esc(f[0])}</h3><p>${esc(f[1])}</p></div>`).join('');
+
+const routes=[['GET /api/jobs/search','Search hirist (query, experience, city, salary, work mode)'],['GET /api/jobs/status','Whether the hirist token is set'],['GET, PUT, DELETE /api/candidates/:id','Voice sessions with scores and transcript'],['POST /api/users','Create or update a profile by email'],['GET /api/users/:id/applications','One candidate’s applications'],['GET, POST /api/applications','All applications; apply to a job'],['PATCH /api/applications/:id','Change status: applied, shortlisted, interview, offer, rejected']];
+document.getElementById('routes').innerHTML=routes.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+
+const st=[['Voice','@elevenlabs/react 1.x'],['UI','React 19, TypeScript, Tailwind 4'],['Build','Vite 8, oxlint'],['Jobs','hirist MCP, called by the local API'],['Storage','node:sqlite: candidates, users, applications']];
+document.getElementById('stackt').innerHTML=st.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+
+const cp=document.getElementById('cp');
+cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('cmd').textContent);cp.textContent='Copied'}catch{cp.textContent='Copy failed, select the text'}setTimeout(()=>cp.textContent='Copy commands',2000)});
+}
+</script>
+</body>
+</html>

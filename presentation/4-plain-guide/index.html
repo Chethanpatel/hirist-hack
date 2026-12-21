@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hirist voice, in plain words</title>
+<meta name="claude:search" content="A plain-language guide to hirist voice, a job search you do by talking instead of uploading a resume. It explains the four steps, what the Fit Score means, how applying and tracking work, what recruiters see and what you need to try it, with screenshots of the app. Friendly explainer page with warm orange accents and a short question-and-answer section.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f1,#14100d);--band:light-dark(#f3e9dc,#1f1914);--ink:light-dark(#1a1410,#f4ede4);--mute:light-dark(#5a4f45,#bfb3a6);--acc:light-dark(#d9481c,#ff7a4d);--line:light-dark(#e3d6c5,#3a2f26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--band)}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5.2vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:24px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:66ch}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .lead{font-size:clamp(18px,2vw,20px);color:var(--mute);margin-top:18px}
+.hero img,.shot img{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 18px 50px -20px rgb(0 0 0/.45)}
+.small{font-size:14px;color:var(--mute);margin-top:10px}
+.tag{display:inline-block;font-size:15px;font-weight:600;color:var(--acc);margin-bottom:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px;counter-reset:s}
+.steps div{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px}
+.alt .steps div{background:var(--bg)}
+.steps b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;font-family:Sora,sans-serif;font-size:20px;margin-bottom:14px}
+.steps p{color:var(--mute);margin:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(24px,4vw,56px);align-items:center}
+.parts{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px}
+.parts li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:baseline;border-top:1px solid var(--line);padding-top:14px}
+.parts strong{font-family:Sora,sans-serif;color:var(--acc)}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px}
+.need div{border-left:3px solid var(--acc);padding-left:16px}
+.need p{color:var(--mute);margin:0}
+details{border-top:1px solid var(--line);padding:16px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:18px;min-height:44px;display:flex;align-items:center}
+summary:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+details p{color:var(--mute);margin-top:6px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap hero">
+    <div>
+      <span class="tag">hirist voice</span>
+      <h1>Find a job by talking, not by uploading a resume</h1>
+      <p class="lead">You say what kind of job you want. It shows you five real openings. You pick one, answer a few questions out loud, and get a score that shows how well you fit. Then you apply in one tap and can see where each application stands.</p>
+    </div>
+    <div class="shot">
+      <img src="score-apply.jpg" alt="The final screen: a Fit Score of 79 out of 100 with a short verdict, strengths, gaps and an Apply with my Fit Score button.">
+      <p class="small">The final screen, shown with sample data.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Four steps, and you mostly just talk</h2>
+    <div class="steps">
+      <div><b>1</b><h3>Say what you want</h3><p>Just talk, the way you would to a recruiter. For example: “Data scientist, five years, Python, recommendation systems, Bengaluru.”</p></div>
+      <div><b>2</b><h3>Pick a job</h3><p>Five live openings from hirist appear on screen, best match first. Say “number 2”, or tap the one you like.</p></div>
+      <div><b>3</b><h3>Answer a few questions</h3><p>It asks about a recent project, then two or three questions on the skills that job needs. Then you get your Fit Score.</p></div>
+      <div><b>4</b><h3>Apply and follow it</h3><p>Tap Apply. The first time, it asks for your name and email, and that is your profile. No password. Then you can see where each application stands.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>What your Fit Score tells you</h2>
+      <p>The score is out of 100. It comes with a short explanation, so you know why you got it.</p>
+      <ul class="parts">
+        <li><strong>Score</strong><span>How well your answers match what the job needs. 80 and above is strong, 60–79 good, below 60 weak.</span></li>
+        <li><strong>Verdict</strong><span>One or two sentences, such as “Strong match. Recommend a follow-up round.”</span></li>
+        <li><strong>Strengths</strong><span>What you clearly know well.</span></li>
+        <li><strong>Gaps</strong><span>What to brush up on before the next round.</span></li>
+      </ul>
+    </div>
+    <div class="shot">
+      <img src="jobs.jpg" alt="The shortlist screen: five job cards, each with a match number, company, location, years of experience, skills and an Apply button.">
+      <p class="small">The job list, shown with sample data. Each card has its own match number and an Apply button.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div class="shot">
+      <img src="applications.jpg" alt="My applications: two jobs Asha applied to, one Applied and one Shortlisted, with match, Fit Score and step scores.">
+      <p class="small">My applications, shown with sample data.</p>
+    </div>
+    <div>
+      <h2>See where every application stands</h2>
+      <p>My applications lists each job you applied to, with your match, your Fit Score and the score for each answer.</p>
+      <p>Each one shows a status that the hirist team updates: applied, shortlisted, interview, offer or rejected. It changes on your screen as soon as they change it, so you are never left waiting without news.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>What recruiters see</h2>
+      <p>Every application arrives in the hirist console with the candidate’s match, Fit Score and the score for each answer. The team filters by status and moves people forward, and the candidate sees the change straight away.</p>
+      <p>Every voice conversation is also saved, written out as text, so a recruiter can read exactly what was said, without opening a single resume.</p>
+    </div>
+    <div class="shot">
+      <img src="console.jpg" alt="The hirist console: a table of applications with match, fit and status, and a detail panel with one candidate’s scores.">
+      <p class="small">The hirist console, shown with sample data.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What you need to try it</h2>
+    <div class="need">
+      <div><h3>A web browser</h3><p>On a laptop or desktop. Nothing to install. To apply, just your name and email.</p></div>
+      <div><h3>A microphone</h3><p>Your browser will ask to use it. Click Allow.</p></div>
+      <div><h3>A fairly quiet spot</h3><p>If the room gets loud, you can tap a job card instead of saying its number.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Questions people ask</h2>
+    <details><summary>Do I need a resume?</summary><p>No. Everything comes from what you say.</p></details>
+    <details><summary>Are these real jobs?</summary><p>Yes. The openings come live from hirist when you ask, not from a fixed list.</p></details>
+    <details><summary>Do I need an account or a password?</summary><p>No password. The first time you apply, you give your name and email, and that becomes your profile. This device remembers it for next time.</p></details>
+    <details><summary>Who am I talking to?</summary><p>A voice assistant that acts as the recruiter. It asks the questions and works out the score.</p></details>
+    <details><summary>What is saved?</summary><p>The words of the conversation, written out as text, plus your profile (name, email, role, city and skills), the jobs you applied to and your scores. This is so the hirist team can review them.</p></details>
+    <details><summary>Is the score the final decision?</summary><p>No. It is a first screen. A recruiter still decides what happens next.</p></details>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">hirist voice was built in one day at hirist techground, Bengaluru.</div></footer>
+</body>
+</html>
